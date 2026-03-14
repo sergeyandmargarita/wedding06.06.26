@@ -157,7 +157,7 @@ section{padding:35px 20px;max-width:480px;margin:0 auto;position:relative}
     <div class="invitation-card fade-in">
       <div id="greetingTitle" class="section-title" style="text-transform:uppercase;font-size:clamp(22px,5vw,28px);letter-spacing:2px;line-height:1.5">Дорогие родные<br>и близкие!</div>
       <p id="greetingText" class="section-text" style="margin-top:15px;text-transform:uppercase;letter-spacing:1px">
-        С большим удовольствием приглашаем вас на замечательный праздник — нашу свадьбу.
+        Мы рады пригласить вас на самый важный день в нашей жизни — нашу свадьбу! Мы с нетерпением ждём, чтобы отпраздновать этот момент с вами и сделать его незабываемым!
       </p>
     </div>
   </div>
@@ -257,6 +257,17 @@ section{padding:35px 20px;max-width:480px;margin:0 auto;position:relative}
 
 <div class="section-divider"><div class="section-divider-line"></div><svg width="16" height="16" viewBox="0 0 16 16" class="section-divider-icon"><path d="M8 1 Q7 4 8 7 Q9 4 8 1Z" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M8 7 Q5.5 5.5 4.5 8 Q6.5 8.5 8 7Z" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M8 7 Q10.5 5.5 11.5 8 Q9.5 8.5 8 7Z" fill="none" stroke="currentColor" stroke-width=".6"/><line x1="8" y1="7" x2="8" y2="15" stroke="currentColor" stroke-width=".4"/></svg><div class="section-divider-line"></div></div>
 
+<!-- ===== WISHES ===== -->
+<section style="position:relative">
+  <div class="invitation-card fade-in" style="text-align:center">
+    <div class="section-title" style="margin-bottom:12px">ПОЖЕЛАНИЕ</div>
+    <p class="section-text">Мы понимаем, что дарить цветы на свадьбу — это традиция, но мы не сможем насладиться их красотой в полной мере.</p>
+    <p class="section-text" style="margin-top:12px;font-weight:400;color:var(--fern)">Ваше присутствие для нас — лучший подарок.</p>
+  </div>
+</section>
+
+<div class="section-divider"><div class="section-divider-line"></div><svg width="16" height="16" viewBox="0 0 16 16" class="section-divider-icon"><path d="M8 1 Q7 4 8 7 Q9 4 8 1Z" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M8 7 Q5.5 5.5 4.5 8 Q6.5 8.5 8 7Z" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M8 7 Q10.5 5.5 11.5 8 Q9.5 8.5 8 7Z" fill="none" stroke="currentColor" stroke-width=".6"/><line x1="8" y1="7" x2="8" y2="15" stroke="currentColor" stroke-width=".4"/></svg><div class="section-divider-line"></div></div>
+
 <!-- ===== FORM ===== -->
 <section style="position:relative">
   <!-- Botanical: small flower -->
@@ -283,8 +294,10 @@ section{padding:35px 20px;max-width:480px;margin:0 auto;position:relative}
 
 <script>
 // Parse URL parameter ?to=Дорогой Дима or ?to=Дорогие Дима и Кристина
+// Optional: ?isPolite=true forces "вас" form
 const params=new URLSearchParams(window.location.search);
 const toParam=params.get('to');
+const isPoliteParam=params.get('isPolite');
 let guestName='';
 
 if(toParam){
@@ -300,12 +313,19 @@ if(toParam){
     }
   }
   
-  // Determine вас/тебя - multiple if contains "и", "," or "&"
-  const isMultiple=fullGreeting.includes(' и ')||fullGreeting.includes(',')||fullGreeting.includes('&');
-  const inviteWord=isMultiple?'вас':'тебя';
+  // Determine вас/тебя
+  // If isPolite param is set to true — always use "вас"
+  // Otherwise: multiple guests (contains "и", "," or "&") → "вас", single → "тебя"
+  let inviteWord;
+  if(isPoliteParam && isPoliteParam.toLowerCase()==='true'){
+    inviteWord='вас';
+  } else {
+    const isMultiple=fullGreeting.includes(' и ')||fullGreeting.includes(',')||fullGreeting.includes('&');
+    inviteWord=isMultiple?'вас':'тебя';
+  }
   
   document.getElementById('greetingTitle').innerHTML=fullGreeting+'!';
-  document.getElementById('greetingText').innerHTML='С большим удовольствием приглашаем '+inviteWord+' на замечательный праздник — нашу свадьбу.';
+  document.getElementById('greetingText').innerHTML='Мы рады пригласить '+inviteWord+' на самый важный день в нашей жизни — нашу свадьбу! Мы с нетерпением ждём, чтобы отпраздновать этот момент с '+inviteWord+' и сделать его незабываемым!';
 }
 
 // Scroll animations
