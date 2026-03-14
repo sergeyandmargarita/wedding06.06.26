@@ -262,7 +262,6 @@ section{padding:35px 20px;max-width:480px;margin:0 auto;position:relative}
   <div class="invitation-card fade-in" style="text-align:center">
     <div class="section-title" style="margin-bottom:12px">ПОЖЕЛАНИЕ</div>
     <p class="section-text">Пожалуйста, не обременяйте себя выбором цветов. Мы понимаем, что дарить цветы на свадьбу — это традиция, но мы не сможем насладиться их красотой в полной мере.</p>
-    <p class="section-text" style="margin-top:12px;font-weight:400;color:var(--fern)">Ваше присутствие для нас — лучший подарок.</p>
   </div>
 </section>
 
@@ -276,8 +275,7 @@ section{padding:35px 20px;max-width:480px;margin:0 auto;position:relative}
   </div>
   <p class="section-text fade-in" style="margin-bottom:20px">Просим ответить до 6 мая, чтобы мы смогли всё подготовить</p>
   <div class="form-section fade-in" id="rsvpForm">
-    <div class="form-group"><label class="form-label">Сможете ли вы присутствовать?</label><div class="radio-group"><label class="radio-option"><input type="radio" name="attendance" value="yes"><span class="radio-custom"></span>С радостью приду!</label><label class="radio-option"><input type="radio" name="attendance" value="no"><span class="radio-custom"></span>К сожалению, не смогу</label></div></div>
-    <div class="form-group"><label class="form-label">Нужен ли вам трансфер?</label><div class="radio-group"><label class="radio-option"><input type="radio" name="transfer" value="yes"><span class="radio-custom"></span>Да, нужен трансфер</label><label class="radio-option"><input type="radio" name="transfer" value="no"><span class="radio-custom"></span>Нет, доберусь самостоятельно</label></div></div>
+    <div class="form-group"><label class="form-label">Сможете ли вы присутствовать?</label><div class="radio-group"><label class="radio-option"><input type="radio" name="attendance" value="yes"><span class="radio-custom"></span><span id="attendYesLabel">С радостью приду!</span></label><label class="radio-option"><input type="radio" name="attendance" value="no"><span class="radio-custom"></span>К сожалению, не смогу</label></div></div>
     <button class="submit-btn" onclick="submitForm()">Отправить</button>
   </div>
   <div class="form-success" id="formSuccess"><div class="check">&#10003;</div><div class="section-title" style="font-size:24px">Спасибо!</div><p class="section-text" style="margin-top:10px">Ваш ответ принят. Мы очень ценим это!</p></div>
@@ -332,6 +330,12 @@ if(toParam){
   
   document.getElementById('greetingTitle').innerHTML=fullGreeting+'!';
   document.getElementById('greetingText').innerHTML='Этот день мы хотим провести в кругу самых близких людей. Приглашаем '+inviteWord+' разделить с нами радость свадебного торжества';
+  
+  // If "вас" form and NOT polite (i.e. multiple guests) → "С радостью приедем!"
+  if(inviteWord==='вас' && !(isPoliteParam && isPoliteParam.toLowerCase()==='true')){
+    const lbl=document.getElementById('attendYesLabel');
+    if(lbl) lbl.textContent='С радостью приедем!';
+  }
 }
 
 // Scroll animations
@@ -341,13 +345,11 @@ document.querySelectorAll('.fade-in').forEach(el=>observer.observe(el));
 // Form submission
 async function submitForm(){
   const a=document.querySelector('input[name="attendance"]:checked');
-  const t=document.querySelector('input[name="transfer"]:checked');
   if(!a){alert('Пожалуйста, укажите, сможете ли вы присутствовать');return}
-  if(!t){alert('Пожалуйста, укажите, нужен ли вам трансфер');return}
   const b=document.querySelector('.submit-btn');
   b.textContent='Отправка...';b.disabled=true;
   try{
-    const body={attendance:a.value==='yes'?'Приду':'Не смогу',transfer:t.value==='yes'?'Нужен трансфер':'Доберусь сам(а)'};
+    const body={attendance:a.value==='yes'?'Приду':'Не смогу'};
     if(guestName) body.name=guestName;
     const r=await fetch('https://formspree.io/f/mpqjvlgl',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(r.ok){document.getElementById('rsvpForm').style.display='none';document.getElementById('formSuccess').classList.add('show')}
