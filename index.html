@@ -157,7 +157,7 @@ section{padding:35px 20px;max-width:480px;margin:0 auto;position:relative}
     <div class="invitation-card fade-in">
       <div id="greetingTitle" class="section-title" style="text-transform:uppercase;font-size:clamp(22px,5vw,28px);letter-spacing:2px;line-height:1.5">Дорогие родные<br>и близкие!</div>
       <p id="greetingText" class="section-text" style="margin-top:15px;text-transform:uppercase;letter-spacing:1px">
-        Мы рады пригласить вас на самый важный день в нашей жизни — нашу свадьбу! Мы с нетерпением ждём, чтобы отпраздновать этот момент с вами и сделать его незабываемым!
+        Этот день мы хотим провести в кругу самых близких людей. Приглашаем вас разделить с нами радость свадебного торжества
       </p>
     </div>
   </div>
@@ -261,7 +261,7 @@ section{padding:35px 20px;max-width:480px;margin:0 auto;position:relative}
 <section style="position:relative">
   <div class="invitation-card fade-in" style="text-align:center">
     <div class="section-title" style="margin-bottom:12px">ПОЖЕЛАНИЕ</div>
-    <p class="section-text">Мы понимаем, что дарить цветы на свадьбу — это традиция, но мы не сможем насладиться их красотой в полной мере.</p>
+    <p class="section-text">Пожалуйста, не обременяйте себя выбором цветов. Мы понимаем, что дарить цветы на свадьбу — это традиция, но мы не сможем насладиться их красотой в полной мере.</p>
     <p class="section-text" style="margin-top:12px;font-weight:400;color:var(--fern)">Ваше присутствие для нас — лучший подарок.</p>
   </div>
 </section>
@@ -296,12 +296,18 @@ section{padding:35px 20px;max-width:480px;margin:0 auto;position:relative}
 // Parse URL parameter ?to=Дорогой Дима or ?to=Дорогие Дима и Кристина
 // Optional: ?isPolite=true forces "вас" form
 const params=new URLSearchParams(window.location.search);
-const toParam=params.get('to');
+let toParam=params.get('to');
 const isPoliteParam=params.get('isPolite');
 let guestName='';
 
+// Fallback: parse 'to' manually from URL hash/search if URLSearchParams fails with Cyrillic
+if(!toParam){
+  const m=window.location.search.match(/[?&]to=([^&]*)/);
+  if(m) toParam=decodeURIComponent(m[1].replace(/\+/g,' '));
+}
+
 if(toParam){
-  const fullGreeting=decodeURIComponent(toParam).trim();
+  const fullGreeting=toParam.trim();
   
   // Extract name without prefix (Дорогой/Дорогая/Дорогие)
   const prefixes=['Дорогие','Дорогой','Дорогая','дорогие','дорогой','дорогая'];
@@ -325,7 +331,7 @@ if(toParam){
   }
   
   document.getElementById('greetingTitle').innerHTML=fullGreeting+'!';
-  document.getElementById('greetingText').innerHTML='Мы рады пригласить '+inviteWord+' на самый важный день в нашей жизни — нашу свадьбу! Мы с нетерпением ждём, чтобы отпраздновать этот момент с '+inviteWord+' и сделать его незабываемым!';
+  document.getElementById('greetingText').innerHTML='Этот день мы хотим провести в кругу самых близких людей. Приглашаем '+inviteWord+' разделить с нами радость свадебного торжества';
 }
 
 // Scroll animations
