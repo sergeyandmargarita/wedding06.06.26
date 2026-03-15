@@ -275,10 +275,23 @@ section{padding:35px 20px;max-width:480px;margin:0 auto;position:relative}
   </div>
   <p class="section-text fade-in" style="margin-bottom:20px">Просим ответить до 6 мая, чтобы мы смогли всё подготовить</p>
   <div class="form-section fade-in" id="rsvpForm">
-    <div class="form-group"><label class="form-label">Сможете ли вы присутствовать?</label><div class="radio-group"><label class="radio-option"><input type="radio" name="attendance" value="yes"><span class="radio-custom"></span><span id="attendYesLabel">С радостью приду!</span></label><label class="radio-option"><input type="radio" name="attendance" value="no"><span class="radio-custom"></span>К сожалению, не смогу</label></div></div>
+    <div class="form-group"><label class="form-label">Сможете ли вы присутствовать?</label><div class="radio-group"><label class="radio-option"><input type="radio" name="attendance" value="yes" checked><span class="radio-custom"></span><span id="attendYesLabel">С радостью приду!</span></label><label class="radio-option"><input type="radio" name="attendance" value="no"><span class="radio-custom"></span>К сожалению, не смогу</label></div></div>
+    <div class="form-group"><label class="form-label">Нужен ли вам трансфер?</label><div class="radio-group"><label class="radio-option"><input type="radio" name="transfer" value="yes"><span class="radio-custom"></span>Да, нужен трансфер</label><label class="radio-option"><input type="radio" name="transfer" value="no" checked><span class="radio-custom"></span>Нет, доберусь самостоятельно</label></div></div>
+    <div class="form-group"><label class="form-label">Если у вас есть диетические ограничения по питанию или аллергия, пожалуйста, оставьте комментарий</label><textarea name="dietary" class="form-input" rows="3" placeholder="Необязательное поле" style="resize:vertical"></textarea></div>
     <button class="submit-btn" onclick="submitForm()">Отправить</button>
   </div>
   <div class="form-success" id="formSuccess"><div class="check">&#10003;</div><div class="section-title" style="font-size:24px">Спасибо!</div><p class="section-text" style="margin-top:10px">Ваш ответ принят. Мы очень ценим это!</p></div>
+</section>
+
+<div class="section-divider"><div class="section-divider-line"></div><svg width="16" height="16" viewBox="0 0 16 16" class="section-divider-icon"><path d="M8 1 Q7 4 8 7 Q9 4 8 1Z" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M8 7 Q5.5 5.5 4.5 8 Q6.5 8.5 8 7Z" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M8 7 Q10.5 5.5 11.5 8 Q9.5 8.5 8 7Z" fill="none" stroke="currentColor" stroke-width=".6"/><line x1="8" y1="7" x2="8" y2="15" stroke="currentColor" stroke-width=".4"/></svg><div class="section-divider-line"></div></div>
+
+<!-- ===== ORGANIZER ===== -->
+<section style="position:relative">
+  <div class="invitation-card fade-in" style="text-align:center">
+    <p class="section-text">По всем вопросам Вы всегда можете обратиться к нашему замечательному организатору!</p>
+    <p style="margin-top:14px;font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--text-dark)">Александра Протасевич</p>
+    <a href="tel:+375298065154" style="display:inline-block;margin-top:10px;padding:10px 28px;border:1px solid var(--fern);color:var(--fern);text-decoration:none;font-family:'Montserrat',sans-serif;font-size:13px;letter-spacing:1.5px;border-radius:10px;transition:all .3s;font-weight:400">+375 29 806 5154</a>
+  </div>
 </section>
 
 <!-- FOOTER -->
@@ -345,11 +358,14 @@ document.querySelectorAll('.fade-in').forEach(el=>observer.observe(el));
 // Form submission
 async function submitForm(){
   const a=document.querySelector('input[name="attendance"]:checked');
+  const t=document.querySelector('input[name="transfer"]:checked');
   if(!a){alert('Пожалуйста, укажите, сможете ли вы присутствовать');return}
   const b=document.querySelector('.submit-btn');
   b.textContent='Отправка...';b.disabled=true;
   try{
-    const body={attendance:a.value==='yes'?'Приду':'Не смогу'};
+    const body={attendance:a.value==='yes'?'Приду':'Не смогу',transfer:t?( t.value==='yes'?'Нужен трансфер':'Доберусь сам(а)'):'Доберусь сам(а)'};
+    const d=document.querySelector('textarea[name="dietary"]');
+    if(d&&d.value.trim()) body.dietary=d.value.trim();
     if(guestName) body.name=guestName;
     const r=await fetch('https://formspree.io/f/mpqjvlgl',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(r.ok){document.getElementById('rsvpForm').style.display='none';document.getElementById('formSuccess').classList.add('show')}
